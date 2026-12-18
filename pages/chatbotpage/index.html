@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./chatbot.css?v=7" />
+  <link rel="stylesheet" href="./chatbot.css?v=8" />
 </head>
 <body>
   <div class="app-shell">
@@ -179,56 +179,50 @@
     aria-labelledby="arCameraTitle"
     hidden
   >
-    <header class="ar-cam-topbar">
-      <div class="ar-cam-status-group">
-        <span class="ar-live-pill" id="arLivePill">AR LENS · LIVE</span>
-        <span class="ar-cam-title" id="arCameraTitle">Initiate AR Feature</span>
+    <div class="ar-cam-panel">
+      <header class="ar-cam-topbar">
+        <div class="ar-cam-status-group">
+          <span class="ar-live-pill" id="arLivePill">AR LENS · LIVE</span>
+          <span class="ar-cam-title" id="arCameraTitle">Initiate AR Feature</span>
+        </div>
+
+        <div class="ar-cam-controls-top">
+          <button type="button" class="ar-cam-icon-btn" id="flipCameraBtn" aria-label="Switch camera" title="Switch camera">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+              <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" />
+              <circle cx="12" cy="12" r="3" />
+              <path d="m18 22-3-3 3-3" />
+              <path d="m6 2 3 3-3 3" />
+            </svg>
+          </button>
+
+          <button type="button" class="ar-cam-icon-btn" id="closeArCameraBtn" aria-label="End AR">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="ar-viewport" id="arViewport">
+        <video id="arVideoFeed" class="ar-video-feed" autoplay playsinline muted></video>
+        <canvas id="arOverlayCanvas" class="ar-overlay-canvas"></canvas>
+
+        <!-- Camera Permission / Error Fallback -->
+        <div class="ar-cam-error" id="arCamError" hidden>
+          <p id="arCamErrorMsg">Starting camera...</p>
+          <button type="button" class="ar-retry-btn" id="retryArCameraBtn">Retry Camera</button>
+        </div>
       </div>
 
-      <div class="ar-cam-controls-top">
-        <button type="button" class="ar-cam-icon-btn" id="flipCameraBtn" aria-label="Switch camera" title="Switch camera">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
-            <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" />
-            <circle cx="12" cy="12" r="3" />
-            <path d="m18 22-3-3 3-3" />
-            <path d="m6 2 3 3-3 3" />
-          </svg>
-        </button>
-
-        <button type="button" class="ar-cam-icon-btn" id="closeArCameraBtn" aria-label="Close AR camera">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-            <path d="M18 6L6 18M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-    </header>
-
-    <div class="ar-viewport" id="arViewport">
-      <video id="arVideoFeed" class="ar-video-feed" autoplay playsinline muted></video>
-      <canvas id="arOverlayCanvas" class="ar-overlay-canvas"></canvas>
-
-      <!-- Minimalist AR Alignment Frame -->
-      <div class="ar-frame-guides" aria-hidden="true">
-        <span class="ar-corner tl"></span>
-        <span class="ar-corner tr"></span>
-        <span class="ar-corner bl"></span>
-        <span class="ar-corner br"></span>
-      </div>
-
-      <!-- Camera Permission / Error Fallback -->
-      <div class="ar-cam-error" id="arCamError" hidden>
-        <p id="arCamErrorMsg">Starting camera...</p>
-        <button type="button" class="ar-retry-btn" id="retryArCameraBtn">Retry Camera</button>
-      </div>
+      <footer class="ar-cam-bottombar">
+        <p class="ar-cam-prompt" id="arCameraPrompt"></p>
+        <button type="button" class="ar-stop-btn" id="stopArCameraBtn">END AR</button>
+      </footer>
     </div>
-
-    <footer class="ar-cam-bottombar">
-      <p class="ar-cam-prompt" id="arCameraPrompt"></p>
-      <button type="button" class="ar-stop-btn" id="stopArCameraBtn">Stop Camera</button>
-    </footer>
   </section>
 
-  <script type="module" src="./chatbot.js?v=6"></script>
+  <script type="module" src="./chatbot.js?v=8"></script>
 </body>
 </html>

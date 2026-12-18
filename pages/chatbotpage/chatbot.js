@@ -275,8 +275,8 @@ function scrollToBottom() {
 
 /* ---------- Textarea Auto-Resize & Send Button State ---------- */
 function syncComposerState() {
-  els.chatInput.style.height = 'auto';
-  const nextHeight = Math.min(els.chatInput.scrollHeight, 130);
+  els.chatInput.style.height = '42px';
+  const nextHeight = Math.min(Math.max(els.chatInput.scrollHeight, 42), 130);
   els.chatInput.style.height = `${nextHeight}px`;
   els.chatInput.style.overflowY = els.chatInput.scrollHeight > 130 ? 'auto' : 'hidden';
   els.sendBtn.disabled = isSending || els.chatInput.value.trim().length === 0;
