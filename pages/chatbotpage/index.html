@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>GuideSync Lens — Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./chatbot.css?v=6" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Slide-Over Navigation Drawer -->
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+    <aside class="sidebar-drawer" id="sidebarDrawer" aria-label="Conversations and Account">
+      <div class="drawer-header">
+        <div class="brand-mark">
+          <span class="brand-name">GuideSync Lens</span>
+        </div>
+        <button type="button" class="icon-btn" id="closeDrawerBtn" aria-label="Close menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" class="new-chat-drawer-btn" id="newChatDrawerBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        <span>New Session</span>
+      </button>
+
+      <div class="drawer-section-label">Recent Sessions</div>
+      <div class="history-list" id="historyList"></div>
+
+      <div class="drawer-footer">
+        <div class="user-card">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div class="user-meta">
+            <div class="user-name" id="userName">User</div>
+            <div class="user-provider" id="userProvider">Amazon Cognito</div>
+          </div>
+        </div>
+        <button type="button" class="signout-btn" id="signOutBtn">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Mobile-First Chat Workspace -->
+    <div class="chat-workspace">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <button type="button" class="icon-btn" id="openDrawerBtn" aria-label="Open menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+
+        <div class="top-brand">
+          <span class="top-title">GuideSync Lens</span>
+        </div>
+
+        <button type="button" class="new-chat-pill" id="newChatTopBtn" aria-label="New chat">
+          + New
+        </button>
+      </header>
+
+      <!-- Scrollable Conversation Stream -->
+      <main class="chat-stream" id="chatStream" aria-live="polite">
+        <!-- Empty State -->
+        <section class="empty-state" id="emptyState">
+          <h1>How can I help?</h1>
+        </section>
+
+        <!-- Dynamic Messages Container -->
+        <div class="messages-list" id="messagesList" hidden></div>
+      </main>
+
+      <!-- Bottom Input Dock -->
+      <footer class="composer-dock">
+        <form class="composer-box" id="chatForm">
+          <textarea
+            id="chatInput"
+            rows="1"
+            placeholder="Message GuideSync Lens..."
+            aria-label="Message input"
+          ></textarea>
+
+          <div class="composer-actions">
+            <button
+              type="button"
+              class="mic-btn"
+              id="micBtn"
+              aria-label="Speak using voice"
+              title="Voice Input (Amazon Transcribe)"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path d="M5 10a7 7 0 0 0 14 0" />
+                <path d="M12 17v5M8 22h8" />
+              </svg>
+            </button>
+
+            <button
+              type="submit"
+              class="send-btn"
+              id="sendBtn"
+              aria-label="Send message"
+              disabled
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 19V5M5 12l7-7 7 7" />
+              </svg>
+            </button>
+          </div>
+        </form>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Full-Screen Voice Listening Overlay (Matches Reference Image) -->
+  <section
+    class="voice-overlay"
+    id="voiceOverlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="listeningHeading"
+    hidden
+  >
+    <div class="voice-top-bar">
+      <span class="voice-engine-tag" id="voiceEngineTag">Amazon Transcribe</span>
+      <button type="button" class="voice-close-btn" id="voiceCancelBtn" aria-label="Cancel voice recording">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="voice-center-stage">
+      <h2 class="listening-heading" id="listeningHeading">Listening</h2>
+
+      <!-- Concentric White Outer Circle + Black Inner Circle -->
+      <div class="voice-orb-stage" aria-hidden="true">
+        <div class="voice-outer-ring" id="voiceOuterRing"></div>
+        <div class="voice-inner-core" id="voiceInnerCore"></div>
+      </div>
+
+      <!-- Live Recognized Speech Text -->
+      <div class="transcript-viewport">
+        <p class="transcript-text is-placeholder" id="transcriptText">Speak now...</p>
+      </div>
+    </div>
+
+    <!-- Bottom Controls: Left = Re-Record, Right = Tick -->
+    <div class="voice-bottom-bar">
+      <button type="button" class="voice-action-btn voice-rerecord-btn" id="reRecordBtn">
+        Re-Record
+      </button>
+
+      <button type="button" class="voice-action-btn voice-tick-btn" id="confirmVoiceBtn" aria-label="Confirm transcription">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- In-App Live AR Camera View (Triggered when user taps Start under "Initiate AR Feature") -->
+  <section
+    class="ar-camera-overlay"
+    id="arCameraOverlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="arCameraTitle"
+    hidden
+  >
+    <header class="ar-cam-topbar">
+      <div class="ar-cam-status-group">
+        <span class="ar-live-pill" id="arLivePill">AR LENS · LIVE</span>
+        <span class="ar-cam-title" id="arCameraTitle">Initiate AR Feature</span>
+      </div>
+
+      <div class="ar-cam-controls-top">
+        <button type="button" class="ar-cam-icon-btn" id="flipCameraBtn" aria-label="Switch camera" title="Switch camera">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+            <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" />
+            <circle cx="12" cy="12" r="3" />
+            <path d="m18 22-3-3 3-3" />
+            <path d="m6 2 3 3-3 3" />
+          </svg>
+        </button>
+
+        <button type="button" class="ar-cam-icon-btn" id="closeArCameraBtn" aria-label="Close AR camera">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="ar-viewport" id="arViewport">
+      <video id="arVideoFeed" class="ar-video-feed" autoplay playsinline muted></video>
+      <canvas id="arOverlayCanvas" class="ar-overlay-canvas"></canvas>
+
+      <!-- Minimalist AR Alignment Frame -->
+      <div class="ar-frame-guides" aria-hidden="true">
+        <span class="ar-corner tl"></span>
+        <span class="ar-corner tr"></span>
+        <span class="ar-corner bl"></span>
+        <span class="ar-corner br"></span>
+      </div>
+
+      <!-- Camera Permission / Error Fallback -->
+      <div class="ar-cam-error" id="arCamError" hidden>
+        <p id="arCamErrorMsg">Starting camera...</p>
+        <button type="button" class="ar-retry-btn" id="retryArCameraBtn">Retry Camera</button>
+      </div>
+    </div>
+
+    <footer class="ar-cam-bottombar">
+      <p class="ar-cam-prompt" id="arCameraPrompt"></p>
+      <button type="button" class="ar-stop-btn" id="stopArCameraBtn">Stop Camera</button>
+    </footer>
+  </section>
+
+  <script type="module" src="./chatbot.js?v=6"></script>
+</body>
+</html>

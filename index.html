@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GuideSync Lens</title>
+  <script type="module">
+    import { getSession } from './js/cognito-auth.js?v=6';
+    const target = getSession()
+      ? './pages/chatbotpage/index.html'
+      : './pages/authpage/index.html';
+    window.location.replace(target);
+  </script>
+</head>
+<body style="background:#ffffff;color:#0a0a0a;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;">
+  <p>Loading GuideSync Lens...</p>
+</body>
+</html>
