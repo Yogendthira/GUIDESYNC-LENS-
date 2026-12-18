@@ -275,10 +275,10 @@ function scrollToBottom() {
 
 /* ---------- Textarea Auto-Resize & Send Button State ---------- */
 function syncComposerState() {
-  els.chatInput.style.height = '42px';
-  const nextHeight = Math.min(Math.max(els.chatInput.scrollHeight, 42), 130);
+  els.chatInput.style.height = '22px';
+  const nextHeight = Math.min(Math.max(els.chatInput.scrollHeight, 22), 120);
   els.chatInput.style.height = `${nextHeight}px`;
-  els.chatInput.style.overflowY = els.chatInput.scrollHeight > 130 ? 'auto' : 'hidden';
+  els.chatInput.style.overflowY = els.chatInput.scrollHeight > 120 ? 'auto' : 'hidden';
   els.sendBtn.disabled = isSending || els.chatInput.value.trim().length === 0;
 }
 
@@ -375,8 +375,12 @@ els.chatForm.addEventListener('submit', async (event) => {
   }
 });
 
-/* ---------- Full-Screen Voice Listening Flow (Web Speech API + Dynamic Outer Ring) ---------- */
+/* ---------- Full-Screen Voice Listening Flow (Web Speech API + Smooth Wobble Orb) ---------- */
 let currentTranscript = '';
+let targetVoiceVol = 0;
+let smoothVoiceVol = 0;
+let wobbleRafId = null;
+let wobbleStartTime = 0;
 
 function updateTranscriptDisplay(text) {
   currentTranscript = (text || '').trim();
@@ -389,12 +393,59 @@ function updateTranscriptDisplay(text) {
   }
 }
 
+function startWobbleLoop() {
+  stopWobbleLoop();
+  wobbleStartTime = performance.now();
+
+  const animateOrb = (now) => {
+    const t = (now - wobbleStartTime) * 0.0042;
+    // Fast attack, smooth decay spring feel
+    const lerpRate = targetVoiceVol > smoothVoiceVol ? 0.28 : 0.12;
+    smoothVoiceVol += (targetVoiceVol - smoothVoiceVol) * lerpRate;
+
+    // Subtle idle breath + responsive voice expansion
+    const idlePulse = Math.sin(t * 0.8) * 0.018;
+    const baseScale = 1 + idlePulse + smoothVoiceVol * 0.72;
+
+    // Organic smooth fluid wobble when voice is active
+    const wobbleAmt = 2 + smoothVoiceVol * 16;
+    const rx = (50 + Math.sin(t * 1.3) * wobbleAmt * 0.45).toFixed(2);
+    const ry = (50 + Math.cos(t * 1.7) * wobbleAmt * 0.45).toFixed(2);
+    const r1 = (50 + Math.sin(t * 1.1) * wobbleAmt).toFixed(2);
+    const r2 = (50 + Math.cos(t * 1.4 + 1.2) * wobbleAmt).toFixed(2);
+    const r3 = (50 + Math.sin(t * 1.6 + 2.4) * wobbleAmt).toFixed(2);
+    const r4 = (50 + Math.cos(t * 1.2 + 3.6) * wobbleAmt).toFixed(2);
+
+    const scaleX = (baseScale + Math.sin(t * 1.9) * smoothVoiceVol * 0.08).toFixed(4);
+    const scaleY = (baseScale + Math.cos(t * 2.1) * smoothVoiceVol * 0.08).toFixed(4);
+    const rot = (Math.sin(t * 0.7) * smoothVoiceVol * 8).toFixed(2);
+
+    els.voiceOuterRing.style.borderRadius = `${r1}% ${r2}% ${r3}% ${r4}% / ${rx}% ${ry}% ${r1}% ${r2}%`;
+    els.voiceOuterRing.style.transform = `scale(${scaleX}, ${scaleY}) rotate(${rot}deg)`;
+
+    const innerScale = (1 + smoothVoiceVol * 0.18).toFixed(4);
+    els.voiceInnerCore.style.transform = `scale(${innerScale})`;
+
+    wobbleRafId = requestAnimationFrame(animateOrb);
+  };
+
+  wobbleRafId = requestAnimationFrame(animateOrb);
+}
+
+function stopWobbleLoop() {
+  if (wobbleRafId) {
+    cancelAnimationFrame(wobbleRafId);
+    wobbleRafId = null;
+  }
+  targetVoiceVol = 0;
+  smoothVoiceVol = 0;
+  els.voiceOuterRing.style.borderRadius = '50%';
+  els.voiceOuterRing.style.transform = 'scale(1)';
+  els.voiceInnerCore.style.transform = 'scale(1)';
+}
+
 function updateVoiceCircles(volume) {
-  // Expand the white outer ring dynamically according to the user's voice level
-  const outerScale = 1 + volume * 0.62;
-  const innerScale = 1 + volume * 0.1;
-  els.voiceOuterRing.style.transform = `scale(${outerScale.toFixed(3)})`;
-  els.voiceInnerCore.style.transform = `scale(${innerScale.toFixed(3)})`;
+  targetVoiceVol = Math.min(1, Math.max(0, volume));
 }
 
 async function openVoiceListeningScreen() {
@@ -403,6 +454,7 @@ async function openVoiceListeningScreen() {
   updateVoiceCircles(0);
   els.voiceEngineTag.textContent = 'Amazon Transcribe';
   els.voiceOverlay.hidden = false;
+  startWobbleLoop();
 
   await voiceController.start({
     onVolume: updateVoiceCircles,
@@ -419,7 +471,7 @@ async function openVoiceListeningScreen() {
 
 function closeVoiceListeningScreen() {
   voiceController.stop();
-  updateVoiceCircles(0);
+  stopWobbleLoop();
   els.voiceOverlay.hidden = true;
 }
 

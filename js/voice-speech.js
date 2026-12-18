@@ -159,8 +159,8 @@ export class VoiceSessionController {
         sumSquares += normalized * normalized;
       }
       const rms = Math.sqrt(sumSquares / dataArray.length);
-      const target = Math.min(1, rms * 4.2);
-      smoothed = smoothed * 0.65 + target * 0.35;
+      const target = Math.min(1, rms * 6.5);
+      smoothed = smoothed * 0.45 + target * 0.55;
 
       this.callbacks.onVolume?.(smoothed);
       this.rafId = requestAnimationFrame(tick);

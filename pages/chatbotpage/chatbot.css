@@ -555,7 +555,7 @@ body {
 /* ---------- Bottom Input Dock ---------- */
 .composer-dock {
   flex-shrink: 0;
-  padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+  padding: 10px 14px max(14px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--border-subtle);
   background: var(--white);
 }
@@ -566,76 +566,70 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 6px 6px 14px;
-  border: 1.5px solid #d4d4d4;
-  border-radius: 10px;
-  background: var(--white);
-  transition: border-color 0.15s ease;
 }
 
-.composer-box:focus-within {
-  border-color: var(--black);
-}
-
-.composer-box textarea {
+.composer-input-wrap {
   flex: 1;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.6px solid var(--pure-black);
+  border-radius: 0;
+  background: var(--white);
+  display: flex;
+  align-items: center;
+}
+
+.composer-input-wrap textarea {
+  width: 100%;
   border: none;
   background: transparent;
   color: var(--text-primary);
   font-family: inherit;
   font-size: 16px; /* Prevents mobile Safari auto-zoom */
   line-height: 22px;
-  min-height: 42px;
-  height: 42px;
-  resize: none;
-  max-height: 130px;
-  padding: 10px 0;
+  height: 22px;
+  min-height: 22px;
+  max-height: 120px;
+  padding: 0;
   margin: 0;
+  resize: none;
   display: block;
   overflow-y: hidden;
 }
 
-.composer-box textarea:focus {
-  outline: none;
+.composer-input-wrap textarea::placeholder {
+  color: #a3a3a3;
+  font-style: italic;
+  font-weight: 600;
 }
 
-.composer-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
+.composer-input-wrap textarea:focus {
+  outline: none;
 }
 
 .mic-btn,
 .send-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: 8px;
+  width: 52px;
+  height: 48px;
+  border: 1.6px solid var(--pure-black);
+  border-radius: 0;
+  background: var(--pure-black);
+  color: var(--white);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   cursor: pointer;
-  transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+  transition: transform 0.1s ease, opacity 0.15s ease;
 }
 
-.mic-btn {
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-soft);
-  color: var(--text-primary);
-}
-
-.mic-btn:hover {
-  border-color: var(--black);
-}
-
-.send-btn {
-  border: 1px solid var(--black);
-  background: var(--black);
-  color: var(--white);
+.mic-btn:active,
+.send-btn:active {
+  transform: scale(0.96);
 }
 
 .send-btn:disabled {
-  opacity: 0.3;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -647,12 +641,12 @@ body {
   color: var(--text-muted);
 }
 
-/* ---------- Full-Screen Voice Listening Overlay (Reference Design) ---------- */
+/* ---------- Full-Screen Voice Listening Overlay (White Background + Organic Wobble Orb) ---------- */
 .voice-overlay {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: var(--bg-voice);
+  background: var(--white);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -719,29 +713,27 @@ body {
   justify-content: center;
 }
 
-/* Outer White Circle with Black Ring — Expands with User's Voice */
+/* Outer White Circle with Black Ring — Smooth Voice-Reactive Wobble */
 .voice-outer-ring {
   position: absolute;
-  width: 196px;
-  height: 196px;
+  width: 190px;
+  height: 190px;
   border-radius: 50%;
   background: var(--white);
   border: 2.2px solid var(--pure-black);
   transform: scale(1);
-  transition: transform 0.06s linear;
-  will-change: transform;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  will-change: transform, border-radius;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.06);
 }
 
 /* Inner Solid Black Circle */
 .voice-inner-core {
   position: relative;
   z-index: 2;
-  width: 92px;
-  height: 92px;
+  width: 90px;
+  height: 90px;
   border-radius: 50%;
   background: var(--pure-black);
-  transition: transform 0.08s linear;
   will-change: transform;
 }
 
