@@ -7,9 +7,9 @@ export const APP_CONFIG = {
   awsRegion: 'ap-southeast-2',
 
   cognito: {
-    userPoolId: 'YOUR_USER_POOL_ID', // e.g. 'ap-southeast-2_AbCdEfGhI'
-    clientId: 'YOUR_APP_CLIENT_ID',   // e.g. '4k8m2n9p0q1r2s3t4u5v6w7x8y'
-    domain: 'YOUR_COGNITO_DOMAIN',    // e.g. 'guidesync-lens.auth.ap-southeast-2.amazoncognito.com'
+    userPoolId: 'ap-southeast-2_D4vnEJrap',
+    clientId: '3boaqsdc32vbtd634ag0rcss3t',
+    domain: 'ap-southeast-2d4vnejrap.auth.ap-southeast-2.amazoncognito.com',
     scopes: ['openid', 'email', 'profile'],
     get redirectUri() {
       return `${window.location.origin}/pages/authpage/index.html`;
