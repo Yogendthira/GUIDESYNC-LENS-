@@ -57,7 +57,23 @@ body {
 }
 
 .auth-header {
+  display: flex;
+  justify-content: center;
   text-align: center;
+}
+
+.auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.auth-brand-logo {
+  height: 24px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .app-title {
