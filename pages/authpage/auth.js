@@ -1,11 +1,13 @@
-import { isCognitoConfigured } from '../../js/config.js?v=11';
+import { isCognitoConfigured, isHostedUIConfigured } from '../../js/config.js?v=12';
 import {
   confirmSignUp,
   getSession,
+  handleOAuthCallback,
   resendConfirmationCode,
   signInWithEmail,
   signUpWithEmail,
-} from '../../js/cognito-auth.js?v=11';
+  startOAuthSignIn,
+} from '../../js/cognito-auth.js?v=12';
 
 const CHATBOT_URL = '../chatbotpage/index.html';
 
@@ -26,6 +28,7 @@ const els = {
   verifySubmitBtn: document.getElementById('verifySubmitBtn'),
   resendCodeBtn: document.getElementById('resendCodeBtn'),
   backToSignInBtn: document.getElementById('backToSignInBtn'),
+  googleSignInBtn: document.getElementById('googleSignInBtn'),
 };
 
 let authMode = 'signin'; // 'signin' | 'signup' | 'verify'
@@ -76,9 +79,19 @@ function setMode(mode) {
   els.submitAuthBtn.querySelector('.btn-text').textContent = submitLabel;
 }
 
-function initAuthPage() {
+async function initAuthPage() {
   if (getSession()) {
     window.location.replace(CHATBOT_URL);
+    return;
+  }
+
+  try {
+    const oauthSession = await handleOAuthCallback();
+    if (oauthSession) {
+      window.location.replace(CHATBOT_URL);
+    }
+  } catch (err) {
+    showAlert(err.message || 'Google sign-in could not be completed.');
   }
 }
 
@@ -186,5 +199,18 @@ els.resendCodeBtn.addEventListener('click', async () => {
 });
 
 els.backToSignInBtn.addEventListener('click', () => setMode('signin'));
+
+els.googleSignInBtn.addEventListener('click', async () => {
+  clearAlert();
+  if (!isHostedUIConfigured()) {
+    showAlert('Add cognito.domain and cognito.clientId in js/config.js first.');
+    return;
+  }
+  try {
+    await startOAuthSignIn('Google');
+  } catch (err) {
+    showAlert(err.message || 'Could not start Google sign-in.');
+  }
+});
 
 initAuthPage();

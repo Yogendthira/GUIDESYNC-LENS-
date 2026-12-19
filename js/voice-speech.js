@@ -1,4 +1,4 @@
-import { APP_CONFIG } from './config.js?v=11';
+import { APP_CONFIG } from './config.js?v=12';
 
 /**
  * GuideSync Lens — Amazon Transcribe Streaming Client (with Web Speech API Fallback)
