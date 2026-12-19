@@ -1,6 +1,6 @@
-import { APP_CONFIG, isCognitoConfigured } from '../../js/config.js?v=6';
-import { getSession, signOut } from '../../js/cognito-auth.js?v=6';
-import { VoiceSessionController } from '../../js/voice-speech.js?v=6';
+import { APP_CONFIG, isCognitoConfigured } from '../../js/config.js?v=11';
+import { getSession, signOut } from '../../js/cognito-auth.js?v=11';
+import { VoiceSessionController } from '../../js/voice-speech.js?v=11';
 
 const AUTH_URL = '../authpage/index.html';
 

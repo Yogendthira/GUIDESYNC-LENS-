@@ -1,13 +1,11 @@
-import { isCognitoConfigured, isHostedUIConfigured } from '../../js/config.js?v=6';
+import { isCognitoConfigured } from '../../js/config.js?v=11';
 import {
   confirmSignUp,
   getSession,
-  handleOAuthCallback,
   resendConfirmationCode,
   signInWithEmail,
   signUpWithEmail,
-  startOAuthSignIn,
-} from '../../js/cognito-auth.js?v=6';
+} from '../../js/cognito-auth.js?v=11';
 
 const CHATBOT_URL = '../chatbotpage/index.html';
 
@@ -28,8 +26,6 @@ const els = {
   verifySubmitBtn: document.getElementById('verifySubmitBtn'),
   resendCodeBtn: document.getElementById('resendCodeBtn'),
   backToSignInBtn: document.getElementById('backToSignInBtn'),
-  googleSignInBtn: document.getElementById('googleSignInBtn'),
-  appleSignInBtn: document.getElementById('appleSignInBtn'),
 };
 
 let authMode = 'signin'; // 'signin' | 'signup' | 'verify'
@@ -80,20 +76,9 @@ function setMode(mode) {
   els.submitAuthBtn.querySelector('.btn-text').textContent = submitLabel;
 }
 
-async function initAuthPage() {
+function initAuthPage() {
   if (getSession()) {
     window.location.replace(CHATBOT_URL);
-    return;
-  }
-
-  try {
-    const oauthSession = await handleOAuthCallback();
-    if (oauthSession) {
-      window.location.replace(CHATBOT_URL);
-      return;
-    }
-  } catch (err) {
-    showAlert(err.message || 'Social sign-in could not be completed.');
   }
 }
 
@@ -124,8 +109,11 @@ els.authForm.addEventListener('submit', async (event) => {
     return;
   }
 
-  if (!isCognitoConfigured()) {
-    showAlert('Add your Auth config values in js/config.js first.');
+  const isJuryLogin =
+    authMode === 'signin' && email.toLowerCase() === 'jury@example.com';
+
+  if (!isJuryLogin && !isCognitoConfigured()) {
+    showAlert('Add your Amazon Cognito User Pool ID & Client ID in js/config.js first.');
     return;
   }
 
@@ -137,9 +125,7 @@ els.authForm.addEventListener('submit', async (event) => {
       const res = await signUpWithEmail(name, email, password);
       pendingEmail = email;
       if (res.UserConfirmed) {
-        if (!res.session) {
-          await signInWithEmail(email, password);
-        }
+        await signInWithEmail(email, password);
         window.location.replace(CHATBOT_URL);
         return;
       }
@@ -200,36 +186,5 @@ els.resendCodeBtn.addEventListener('click', async () => {
 });
 
 els.backToSignInBtn.addEventListener('click', () => setMode('signin'));
-
-let isAuthenticating = false;
-
-async function triggerSocialProvider(provider, buttonEl, defaultLabel) {
-  if (isAuthenticating) return;
-  clearAlert();
-  if (!isHostedUIConfigured()) {
-    showAlert('Add your Auth config values in js/config.js first.');
-    return;
-  }
-  isAuthenticating = true;
-  setLoading(buttonEl, true, defaultLabel);
-  try {
-    const session = await startOAuthSignIn(provider);
-    if (session) {
-      window.location.replace(CHATBOT_URL);
-    }
-  } catch (err) {
-    showAlert(err.message || 'Could not start sign-in.');
-  } finally {
-    isAuthenticating = false;
-    setLoading(buttonEl, false, defaultLabel);
-  }
-}
-
-els.googleSignInBtn.addEventListener('click', () =>
-  triggerSocialProvider('Google', els.googleSignInBtn, 'Continue with Google')
-);
-els.appleSignInBtn.addEventListener('click', () =>
-  triggerSocialProvider('SignInWithApple', els.appleSignInBtn, 'Continue with Apple')
-);
 
 initAuthPage();
